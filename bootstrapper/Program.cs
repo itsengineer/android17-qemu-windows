@@ -258,8 +258,14 @@ internal sealed class BootstrapForm : Form
             }
             if (existing == expectedLength)
             {
-                Interlocked.Add(ref downloadedBytes, 0);
+                Interlocked.Add(ref downloadedBytes, existing);
+                UpdateDownloadProgress(info.Name);
                 return;
+            }
+            if (existing > 0)
+            {
+                Interlocked.Add(ref downloadedBytes, existing);
+                UpdateDownloadProgress(info.Name);
             }
 
             long requestStart = start + existing;
