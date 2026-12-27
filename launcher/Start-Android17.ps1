@@ -17,12 +17,16 @@ $CommonArgs = @(
   "-device","virtio-vga","-display","sdl","-device","qemu-xhci",
   "-device","usb-mouse","-device","usb-kbd","-netdev","user,id=n",
   "-device","virtio-net-pci,netdev=n",
-  "-drive","file=$IsoPath,media=cdrom,readonly=on","-boot","order=c,d,menu=on",
+  "-drive","file=$IsoPath,media=cdrom,readonly=on",
   "-drive","file=$DiskPath,if=none,id=d0","-device","virtio-blk-pci,drive=d0",
+  # QEMU boot-order letters are concatenated: c = hard disk, d = CD-ROM.
+  # Try the installed disk first; firmware can fall back to the live ISO on a blank disk.
+  "-boot","order=cd,menu=on",
   "-name","Android 17 for Windows"
 )
 Write-Host "Starting Android 17 in QEMU..." -ForegroundColor Cyan
 Write-Host "Guest profile: 2 vCPU / 4 GiB RAM. Writable disk: $DiskPath"
+Write-Host "Boot priority: installed Android disk, then live ISO for first-time installation."
 Write-Host "Trying Windows Hypervisor Platform (WHPX) first."
 & $QemuExe "-accel" "whpx" @CommonArgs
 $WHPXExit = $LASTEXITCODE
